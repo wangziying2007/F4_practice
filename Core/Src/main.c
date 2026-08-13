@@ -18,6 +18,7 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "can.h"
 #include "dma.h"
 #include "tim.h"
 #include "usart.h"
@@ -31,6 +32,7 @@
 #include "TIM_IRQHandler.h"
 #include "UART_IRQHandler.h"
 #include "vofa_justfloat.h"
+#include"CAN_IRQHandler.h"
 #include <math.h>
 
 /* USER CODE END Includes */
@@ -103,6 +105,7 @@ int main(void)
   MX_TIM2_Init();
   MX_TIM3_Init();
   MX_USART1_UART_Init();
+  MX_CAN1_Init();
   /* USER CODE BEGIN 2 */
   Beep_Init();        /* 开机提示音                                          */
   LED_Init();         /* 初始化 LED 并启动 TIM3 呼吸 PWM，初始四灯全灭       */
@@ -114,17 +117,21 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-   
-    /* 处理 DMA + 空闲中断收到的消息：解析帧 → 累加 Beep_Trigger */
-
-    VOFA_SendTask();
-    if (Beep_Trigger!=0)
+    if (Beep_Trigger_1!=0)
     {
-        Beep_Alarm(Beep_Trigger);
+        Beep_Alarm(Beep_Trigger_1);
         Beep_Trigger=0;
     }
 
-    
+    if(LED_State==1)
+    {
+      LED_Flow();
+    }
+    else if(LED_State==0)
+    {
+        LED_OFF(1);
+        LED_OFF(2);
+    }
 
     /* USER CODE END WHILE */
 
